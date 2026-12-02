@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七十二候占い</title>
+<meta name="description" content="生まれた日の季節の景色から、あなたらしさを読み解く七十二候占い">
+<style>
+:root { --ink: #3b2f2a; --soft: #7a6a5f; --accent: #8a5a2b; --card: rgba(255,252,246,.86); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; color: var(--ink); background: #e9e1d4; overflow: hidden; }
+#bg { position: fixed; inset: 0; background: #e9e1d4 center/cover no-repeat; transition: opacity .8s; }
+#bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,250,240,.15), rgba(255,250,240,.35)); }
+main { position: relative; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+.card { width: min(100%, 460px); background: var(--card); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 22px; box-shadow: 0 10px 30px rgba(60,40,20,.18); }
+/* 入力 */
+#start .card { padding: 26px 22px 24px; text-align: center; }
+h1 { font-size: 34px; letter-spacing: .14em; font-weight: 700; }
+.sub { margin-top: 8px; font-size: 17px; line-height: 1.7; color: var(--soft); }
+.date { display: flex; gap: 8px; justify-content: center; margin-top: 22px; }
+.date label { display: flex; flex-direction: column; align-items: center; font-size: 15px; color: var(--soft); gap: 4px; }
+select { font: inherit; font-size: 22px; padding: 10px 6px; border-radius: 12px; border: 1.5px solid #c9b79f; background: #fffdf8; color: var(--ink); }
+#y { width: 108px; } #m, #d { width: 76px; }
+button { font: inherit; cursor: pointer; }
+.go { margin-top: 22px; width: 100%; font-size: 22px; font-weight: 700; letter-spacing: .1em; padding: 15px; border: none; border-radius: 40px; color: #fff; background: linear-gradient(135deg, #b07a3c, #8a5a2b); box-shadow: 0 6px 16px rgba(138,90,43,.35); }
+.go:disabled { opacity: .45; }
+.note { margin-top: 12px; font-size: 13px; color: var(--soft); line-height: 1.6; }
+/* 結果 */
+#result { display: none; gap: 10px; }
+#result.on { display: flex; }
+#me { padding: 18px 20px 16px; position: relative; }
+.again { position: absolute; top: 12px; right: 12px; font-size: 14px; padding: 6px 12px; border-radius: 20px; border: 1px solid #c9b79f; background: #fffdf8; color: var(--soft); }
+.lab { font-size: 14px; color: var(--soft); letter-spacing: .04em; padding-right: 92px; line-height: 1.5; }
+.name { margin-top: 4px; font-size: 44px; font-weight: 700; letter-spacing: .12em; line-height: 1.15; }
+.yomi { font-size: 16px; color: var(--soft); margin-top: 2px; }
+.type { margin-top: 10px; font-size: 21px; font-weight: 700; color: var(--accent); }
+.scene { font-size: 14.5px; color: var(--soft); margin-top: 2px; }
+.hon { margin-top: 8px; font-size: 16px; line-height: 1.75; }
+.word { margin-top: 10px; padding: 8px 12px; border-left: 4px solid var(--accent); background: rgba(176,122,60,.1); font-size: 17px; font-weight: 700; line-height: 1.55; }
+.edge { margin-top: 6px; font-size: 12.5px; color: var(--soft); }
+#today { padding: 13px 18px; }
+#today .t1 { font-size: 14px; color: var(--soft); }
+#today .t2 { font-size: 20px; font-weight: 700; margin-top: 2px; }
+#today .t2 small { font-size: 13px; font-weight: 400; color: var(--soft); margin-left: 6px; }
+#today .t3 { font-size: 15.5px; line-height: 1.65; margin-top: 4px; }
+.foot { font-size: 11.5px; color: rgba(59,47,42,.75); text-align: center; margin-top: 2px; text-shadow: 0 0 6px rgba(255,255,255,.8); }
+@media (max-height: 680px) {
+  .name { font-size: 38px; } .hon { font-size: 15px; line-height: 1.65; } .type { font-size: 19px; margin-top: 6px; }
+  #me { padding: 14px 16px 12px; } #today { padding: 10px 16px; } .word { font-size: 15.5px; }
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main>
+  <section id="start">
+    <div class="card">
+      <h1>七十二候占い</h1>
+      <p class="sub">あなたは、どんな季節の景色に<br>生まれた人でしょう</p>
+      <div class="date">
+        <label><select id="y"></select>年</label>
+        <label><select id="m"></select>月</label>
+        <label><select id="d"></select>日</label>
+      </div>
+      <button class="go" id="go" disabled>わたしの候をみる</button>
+      <p class="note">七十二候は、1年を約5日ずつ72に分けた、<br>昔の日本の季節のこよみです</p>
+    </div>
+  </section>
+
+  <section id="result" style="flex-direction:column;align-items:center;width:100%">
+    <div class="card" id="me">
+      <button class="again" id="again">もう一度</button>
+      <div class="lab" id="lab"></div>
+      <div class="name" id="name"></div>
+      <div class="yomi" id="yomi"></div>
+      <div class="type" id="type"></div>
+      <div class="scene" id="scene"></div>
+      <p class="hon" id="hon"></p>
+      <div class="word" id="word"></div>
+      <div class="edge" id="edge"></div>
+    </div>
+    <div class="card" id="today">
+      <div class="t1" id="t1"></div>
+      <div class="t2" id="t2"></div>
+      <p class="t3" id="t3"></p>
+    </div>
+    <p class="foot">占いは、自分を見つめるきっかけです。空の音と色 ・ 七狐</p>
+  </section>
+</main>
+
+<script src="read.js"></script>
+<script>
+const IMG = "../himekuri/img/";  // 背景の絵の場所
+// ---- 七十二候（立春の初候から）----
+const SEKKI = ["立春","雨水","啓蟄","春分","清明","穀雨","立夏","小満","芒種","夏至","小暑","大暑","立秋","処暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒"];
+const KOU = [["東風解凍","はるかぜこおりをとく"],["黄鶯睍睆","うぐいすなく"],["魚上氷","うおこおりをいずる"],["土脉潤起","つちのしょううるおいおこる"],["霞始靆","かすみはじめてたなびく"],["草木萌動","そうもくめばえいずる"],["蟄虫啓戸","すごもりむしとをひらく"],["桃始笑","ももはじめてさく"],["菜虫化蝶","なむしちょうとなる"],["雀始巣","すずめはじめてすくう"],["櫻始開","さくらはじめてひらく"],["雷乃発声","かみなりすなわちこえをはっす"],["玄鳥至","つばめきたる"],["鴻雁北","こうがんかえる"],["虹始見","にじはじめてあらわる"],["葭始生","あしはじめてしょうず"],["霜止出苗","しもやんでなえいずる"],["牡丹華","ぼたんはなさく"],["蛙始鳴","かわずはじめてなく"],["蚯蚓出","みみずいずる"],["竹笋生","たけのこしょうず"],["蚕起食桑","かいこおきてくわをはむ"],["紅花栄","べにばなさかう"],["麦秋至","むぎのときいたる"],["蟷螂生","かまきりしょうず"],["腐草為螢","くされたるくさほたるとなる"],["梅子黄","うめのみきばむ"],["乃東枯","なつかれくさかるる"],["菖蒲華","あやめはなさく"],["半夏生","はんげしょうず"],["温風至","あつかぜいたる"],["蓮始開","はすはじめてひらく"],["鷹乃学習","たかすなわちわざをならう"],["桐始結花","きりはじめてはなをむすぶ"],["土潤溽暑","つちうるおうてむしあつし"],["大雨時行","たいうときどきふる"],["涼風至","すずかぜいたる"],["寒蝉鳴","ひぐらしなく"],["蒙霧升降","ふかききりまとう"],["綿柎開","わたのはなしべひらく"],["天地始粛","てんちはじめてさむし"],["禾乃登","こくものすなわちみのる"],["草露白","くさのつゆしろし"],["鶺鴒鳴","せきれいなく"],["玄鳥去","つばめさる"],["雷乃収声","かみなりすなわちこえをおさむ"],["蟄虫坏戸","むしかくれてとをふさぐ"],["水始涸","みずはじめてかるる"],["鴻雁来","こうがんきたる"],["菊花開","きくのはなひらく"],["蟋蟀在戸","きりぎりすとにあり"],["霜始降","しもはじめてふる"],["霎時施","こさめときどきふる"],["楓蔦黄","もみじつたきばむ"],["山茶始開","つばきはじめてひらく"],["地始凍","ちはじめてこおる"],["金盞香","きんせんかさく"],["虹蔵不見","にじかくれてみえず"],["朔風払葉","きたかぜこのはをはらう"],["橘始黄","たちばなはじめてきばむ"],["閉塞成冬","そらさむくふゆとなる"],["熊蟄穴","くまあなにこもる"],["鱖魚群","さけのうおむらがる"],["乃東生","なつかれくさしょうず"],["麋角解","さわしかのつのおつる"],["雪下出麦","ゆきわたりてむぎのびる"],["芹乃栄","せりすなわちさかう"],["水泉動","しみずあたたかをふくむ"],["雉始雊","きじはじめてなく"],["款冬華","ふきのはなさく"],["水沢腹堅","さわみずこおりつめる"],["鶏始乳","にわとりはじめてとやにつく"]];
+
+// 読み解きがまだの候は、季節の文章を出す
+const SEASON = [
+  { s: "春", hon: "芽吹きと始まりの季節に生まれた人です。新しいことに心がおどり、まわりの人の背中をそっと押せる人です。", word: "はじまりの風は、いつもあなたの中に" },
+  { s: "夏", hon: "光と命があふれる季節に生まれた人です。まっすぐな情熱と、人をあたためる明るさを持っています。", word: "あなたの光は、だれかの夏になる" },
+  { s: "秋", hon: "実りと深まりの季節に生まれた人です。物事をじっくり味わい、積み重ねたものを形にできる人です。", word: "ゆっくり実るものほど、あまい" },
+  { s: "冬", hon: "静けさと準備の季節に生まれた人です。ひとりの時間を大切にし、内側に力をたくわえられる人です。", word: "静かな季節に、春の種は育つ" },
+];
+const seasonOf = i => Math.floor(i / 18);  // 0春 1夏 2秋 3冬（立春〜穀雨／立夏〜大暑／立秋〜霜降／立冬〜大寒）
+
+// ---- 太陽の見かけの黄経（天文計算の簡易式。誤差はおよそ0.01度＝15分ほど）----
+function sunLon(date) {
+  const jd = date.getTime() / 86400000 + 2440587.5, T = (jd - 2451545) / 36525, r = Math.PI / 180;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * r) + (0.019993 - 0.000101 * T) * Math.sin(2 * M * r) + 0.000289 * Math.sin(3 * M * r);
+  const om = 125.04 - 1934.136 * T;
+  return ((L0 + C - 0.00569 - 0.00478 * Math.sin(om * r)) % 360 + 360) % 360;
+}
+const kouAt = date => Math.floor(((sunLon(date) - 315 + 360) % 360) / 5);
+const jst = (y, m, d, h = 12, mi = 0) => new Date(Date.UTC(y, m - 1, d, h - 9, mi));
+
+// ---- 入力 ----
+const $ = id => document.getElementById(id);
+const Y = $("y"), Mo = $("m"), Dd = $("d"), now = new Date();
+const opt = (el, from, to, ph, down) => { el.innerHTML = `<option value="">${ph}</option>` + Array.from({ length: to - from + 1 }, (_, i) => `<option>${down ? to - i : from + i}</option>`).join(""); };
+opt(Y, 1920, now.getFullYear(), "----", true); opt(Mo, 1, 12, "--"); opt(Dd, 1, 31, "--");
+function check() {
+  if (Y.value && Mo.value) { const last = new Date(+Y.value, +Mo.value, 0).getDate(); [...Dd.options].forEach((o, i) => { if (i) o.disabled = i > last; }); if (+Dd.value > last) Dd.value = ""; }
+  $("go").disabled = !(Y.value && Mo.value && Dd.value);
+}
+[Y, Mo, Dd].forEach(el => el.addEventListener("change", check));
+const bg = $("bg"); bg.style.backgroundImage = `url(${IMG}cover.jpg)`;
+
+function show(y, m, d) {
+  const i = kouAt(jst(y, m, d));
+  const r = READ[i + 1], s = SEASON[seasonOf(i)];
+  $("lab").textContent = `あなたの生まれた候 ・ 第${i + 1}候 ${SEKKI[Math.floor(i / 3)]}の${["初候", "次候", "末候"][i % 3]}`;
+  $("name").textContent = KOU[i][0];
+  $("yomi").textContent = KOU[i][1];
+  $("type").textContent = r ? r.type : `${s.s}の景色に生まれた人`;
+  $("scene").textContent = r ? r.scene : "";
+  $("hon").textContent = r ? r.hon : s.hon + "（この候のくわしい読み解きは準備中です）";
+  $("word").textContent = r ? r.word : s.word;
+  // 生まれた日に候が切りかわる場合
+  const a = kouAt(jst(y, m, d, 0, 0)), b = kouAt(jst(y, m, d, 23, 59));
+  $("edge").textContent = a !== b ? `この日は候の切りかわりの日。生まれた時刻によっては「${KOU[a === i ? b : a][0]}」の生まれです。` : "";
+  bg.style.backgroundImage = `url(${IMG}m${String(m).padStart(2, "0")}.jpg)`;
+  // 今日の候
+  const t = kouAt(new Date()), dist = (t - i + 72) % 72;
+  $("t1").textContent = `今日（${now.getMonth() + 1}月${now.getDate()}日）の候`;
+  $("t2").innerHTML = `${KOU[t][0]}<small>${KOU[t][1]}</small>`;
+  let msg;
+  if (dist === 0) msg = "今日は、あなたの候。一年でいちばん、あなたらしさが似合う5日間です。";
+  else if (Math.floor(t / 3) === Math.floor(i / 3)) msg = "今日は、あなたと同じ節気の中。いつもの自分のペースで大丈夫な日です。";
+  else if (dist <= 6) msg = "あなたの季節が、すぎたばかり。始めたことを、ゆっくり育てる時期です。";
+  else if (dist >= 66) msg = "もうすぐ、あなたの季節。心と部屋を、少しずつ整えておきましょう。";
+  else if (dist >= 30 && dist <= 42) msg = "今日は、あなたと向かい合う季節。いつもと違う考えにふれると、思わぬ発見があります。";
+  else msg = "季節は、めぐる途中。今日の景色の中から、好きなものをひとつ見つけてみてください。";
+  $("t3").textContent = msg;
+  $("start").style.display = "none"; $("result").classList.add("on");
+  try { localStorage.setItem("kou-birth", `${y}-${m}-${d}`); } catch (e) {}
+}
+$("go").addEventListener("click", () => show(+Y.value, +Mo.value, +Dd.value));
+$("again").addEventListener("click", () => { $("result").classList.remove("on"); $("start").style.display = ""; bg.style.backgroundImage = `url(${IMG}cover.jpg)`; });
+// 前に入れた生年月日を覚えておく（入力欄に入れるだけ）
+try { const s = localStorage.getItem("kou-birth"); if (s) { const [a, b, c] = s.split("-"); Y.value = a; Mo.value = b; Dd.value = c; check(); } } catch (e) {}
+// 確認用：#test=1988-04-15 で結果をすぐ表示
+const h = location.hash.match(/test=(\d+)-(\d+)-(\d+)/); if (h) show(+h[1], +h[2], +h[3]);
+</script>
+</body>
+</html>
