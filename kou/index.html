@@ -44,10 +44,14 @@ button { font: inherit; cursor: pointer; }
 #today .t2 { font-size: 20px; font-weight: 700; margin-top: 2px; }
 #today .t2 small { font-size: 13px; font-weight: 400; color: var(--soft); margin-left: 6px; }
 #today .t3 { font-size: 15.5px; line-height: 1.65; margin-top: 4px; }
+.line { display: block; width: min(100%, 460px); text-align: center; text-decoration: none; color: #fff; background: #06c755; border-radius: 40px; padding: 9px 12px; font-size: 14px; line-height: 1.45; box-shadow: 0 6px 16px rgba(6,120,60,.3); }
+.line b { font-size: 17.5px; letter-spacing: .04em; }
 .foot { font-size: 11.5px; color: rgba(59,47,42,.75); text-align: center; margin-top: 2px; text-shadow: 0 0 6px rgba(255,255,255,.8); }
 @media (max-height: 680px) {
   .name { font-size: 38px; } .hon { font-size: 15px; line-height: 1.65; } .type { font-size: 19px; margin-top: 6px; }
   #me { padding: 14px 16px 12px; } #today { padding: 10px 16px; } .word { font-size: 15.5px; }
+  #result { gap: 7px; } .line { padding: 7px 12px; font-size: 13px; } .line b { font-size: 16px; } .foot { font-size: 10.5px; }
+  #today .t3 { font-size: 14.5px; line-height: 1.55; }
 }
 </style>
 </head>
@@ -85,7 +89,8 @@ button { font: inherit; cursor: pointer; }
       <div class="t2" id="t2"></div>
       <p class="t3" id="t3"></p>
     </div>
-    <p class="foot">占いは、自分を見つめるきっかけです。空の音と色 ・ 七狐</p>
+    <a class="line" href="https://lin.ee/8bbGTeE" target="_blank" rel="noopener">季節が変わるたびのことばを<br><b>公式LINEで受け取る（無料）</b></a>
+    <p class="foot">友だち追加はいつでも解除できます。占いは、自分を見つめるきっかけです。空の音と色 ・ 七狐</p>
   </section>
 </main>
 
